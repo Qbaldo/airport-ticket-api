@@ -62,7 +62,7 @@ class Ticket(models.Model):
     seat = models.IntegerField()
     flight = models.ForeignKey(Flight, on_delete=models.PROTECT, related_name="tickets")
     order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="tickets")
-    Q
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
