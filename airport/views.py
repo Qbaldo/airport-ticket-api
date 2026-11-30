@@ -1,3 +1,14 @@
-from django.shortcuts import render
+from rest_framework.viewsets import ModelViewSet
+from airport.models import Airport
+from airport.serializers import AirportSerializer
 
-# Create your views here.
+
+class AirportViewSet(ModelViewSet):
+    queryset = Airport.objects.all()
+    serializer_class = AirportSerializer
+
+    def get_queryset(self):
+        country = self.request.query_params.get('country')
+        if country:
+            return Airport.objects.filter(country=country)
+        return Airport.objects.all()

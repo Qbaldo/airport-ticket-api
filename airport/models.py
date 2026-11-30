@@ -11,6 +11,7 @@ class Airport(models.Model):
     def __str__(self):
         return f"{self.iata_code}, {self.name} - {self.country}"
 
+
 class AirplaneType(models.Model):
     manufacturer = models.CharField(max_length=100)
     model = models.CharField(max_length=100)
@@ -26,42 +27,71 @@ class AirplaneType(models.Model):
     def __str__(self):
         return f"{self.manufacturer} {self.model}"
 
+
 class Airplane(models.Model):
     name = models.CharField(max_length=100)
     rows = models.IntegerField()
     seats_in_row = models.IntegerField()
-    airplane_type = models.ForeignKey(AirplaneType, on_delete=models.PROTECT)
+    airplane_type = models.ForeignKey(
+        AirplaneType,
+        on_delete=models.PROTECT)
+
     def __str__(self):
         return f"{self.name} - {self.rows} x {self.seats_in_row}"
 
+
 class Route(models.Model):
-    source = models.ForeignKey(Airport, on_delete=models.CASCADE, related_name="source_routes")
-    destination = models.ForeignKey(Airport, on_delete=models.CASCADE, related_name="destination_routes")
+    source = models.ForeignKey(
+        Airport,
+        on_delete=models.CASCADE,
+        related_name="source_routes")
+    destination = models.ForeignKey(
+        Airport,
+        on_delete=models.CASCADE,
+        related_name="destination_routes")
     distance = models.IntegerField()
 
     def __str__(self):
         return f"Route from {self.source} to {self.destination}"
 
+
 class Crew(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
 
+
 class Flight(models.Model):
-    route = models.ForeignKey(Route, on_delete=models.PROTECT, related_name="flights")
-    airplane = models.ForeignKey(Airplane, on_delete=models.PROTECT, related_name="flights")
+    route = models.ForeignKey(
+        Route,
+        on_delete=models.PROTECT,
+        related_name="flights")
+    airplane = models.ForeignKey(
+        Airplane,
+        on_delete=models.PROTECT,
+        related_name="flights")
     departure_time = models.DateTimeField()
     arrival_time = models.DateTimeField()
     crew = models.ManyToManyField(Crew, related_name="flights")
 
+
 class Order(models.Model):
     created = models.DateTimeField(auto_now_add=True)
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT)
+
 
 class Ticket(models.Model):
     row = models.IntegerField()
     seat = models.IntegerField()
-    flight = models.ForeignKey(Flight, on_delete=models.PROTECT, related_name="tickets")
-    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="tickets")
+    flight = models.ForeignKey(
+        Flight,
+        on_delete=models.PROTECT,
+        related_name="tickets")
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.PROTECT,
+        related_name="tickets")
 
     class Meta:
         constraints = [

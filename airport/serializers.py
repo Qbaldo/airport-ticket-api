@@ -1,5 +1,13 @@
 from rest_framework import serializers
-from .models import Airport, Airplane, AirplaneType, Route, Crew, Flight, Order, Ticket
+from .models import (Airport,
+                     Airplane,
+                     AirplaneType,
+                     Route,
+                     Crew,
+                     Flight,
+                     Order,
+                     Ticket)
+
 
 class AirportSerializer(serializers.ModelSerializer):
 
@@ -14,11 +22,13 @@ class AirplaneSerializer(serializers.ModelSerializer):
         model = Airplane
         fields = "__all__"
 
+
 class AirplaneTypeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AirplaneType
         fields = "__all__"
+
 
 class RouteSerializer(serializers.ModelSerializer):
 
@@ -26,11 +36,13 @@ class RouteSerializer(serializers.ModelSerializer):
         model = Route
         fields = "__all__"
 
+
 class CrewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Crew
         fields = "__all__"
+
 
 class FlightSerializer(serializers.ModelSerializer):
 
@@ -38,11 +50,13 @@ class FlightSerializer(serializers.ModelSerializer):
         model = Flight
         fields = "__all__"
 
+
 class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
         fields = '__all__'
+
 
 class TicketSerializer(serializers.ModelSerializer):
 
