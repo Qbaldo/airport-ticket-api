@@ -1,6 +1,8 @@
 from rest_framework.viewsets import ModelViewSet
-from airport.models import Airport
-from airport.serializers import AirportSerializer
+from airport.models import (Airport,
+                            AirplaneType)
+from airport.serializers import (AirportSerializer,
+                                 AirplaneTypeSerializer)
 
 
 class AirportViewSet(ModelViewSet):
@@ -12,3 +14,8 @@ class AirportViewSet(ModelViewSet):
         if country:
             return Airport.objects.filter(country=country)
         return Airport.objects.all()
+
+
+class AirplaneTypeViewSet(ModelViewSet):
+    queryset = AirplaneType.objects.all()
+    serializer_class = AirplaneTypeSerializer
