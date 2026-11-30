@@ -2,12 +2,14 @@ from rest_framework.routers import DefaultRouter
 
 from airport.views import (AirportViewSet,
                            AirplaneTypeViewSet,
-                           AirplaneViewSet,)
+                           AirplaneViewSet,
+                           RouteViewSet,)
 
 router = DefaultRouter()
 
 router.register("airport", AirportViewSet)
 router.register("airplane_type", AirplaneTypeViewSet)
 router.register("airplane", AirplaneViewSet)
+router.register("route", RouteViewSet)
 
 urlpatterns = router.urls
