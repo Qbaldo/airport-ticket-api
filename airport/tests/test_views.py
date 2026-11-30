@@ -3,7 +3,8 @@ from rest_framework import status
 
 from airport.models import (Airport,
                             AirplaneType,
-                            Airplane)
+                            Airplane,
+                            Route,)
 
 
 class BaseViewsTest(APITestCase):
@@ -44,6 +45,21 @@ class BaseViewsTest(APITestCase):
             rows=20,
             seats_in_row=6,
             airplane_type=cls.airplane_type2,
+        )
+        cls.route1 = Route.objects.create(
+            source=cls.airport2,
+            destination=cls.airport1,
+            distance=1200,
+        )
+        cls.route2 = Route.objects.create(
+            source=cls.airport1,
+            destination=cls.airport2,
+            distance=1530,
+        )
+        cls.route3 = Route.objects.create(
+            source=cls.airport1,
+            destination=cls.airport1,
+            distance=350
         )
 
 
@@ -397,3 +413,143 @@ class AirplaneViewsTest(BaseViewsTest):
         response = self.client.delete("/api/airplane/99/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         self.assertEqual(Airplane.objects.count(), 2)
+
+
+class RouteViewSetTests(BaseViewsTest):
+
+    def test_get_route_list(self):
+        response = self.client.get("/api/route/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [route["distance"] for route in response.data],
+            [1200, 1530, 350]
+        )
+
+    def test_get_route_detail(self):
+        response = self.client.get("/api/route/1/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["distance"], 1200)
+        self.assertEqual(response.data["destination"], 1)
+        self.assertEqual(response.data["source"], 2)
+
+    def test_get_wrong_route_detail(self):
+        response = self.client.get("/api/route/99/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(Route.objects.count(), 3)
+
+    def test_filter_routes(self):
+        response = self.client.get("/api/route/?source=1&destination=2")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [route["distance"] for route in response.data],
+            [1530])
+        self.assertEqual(len(response.data), 1)
+
+        response = self.client.get("/api/route/?destination=1")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [route["distance"] for route in response.data],
+            [1200, 350])
+        self.assertEqual(len(response.data), 2)
+
+        response = self.client.get("/api/route/?source=2")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [route["distance"] for route in response.data],
+            [1200])
+        self.assertEqual(len(response.data), 1)
+
+    def test_post_route(self):
+        data = {
+            "source": 2,
+            "destination": 2,
+            "distance": 640,
+        }
+        response = self.client.post("/api/route/", data)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["source"], data["source"])
+        self.assertEqual(response.data["destination"], data["destination"])
+        self.assertEqual(response.data["distance"], data["distance"])
+
+    def test_post_wrong_route(self):
+        data = {
+            "source": 6,
+            "destination": 8,
+            "distance": 2640,
+        }
+        response = self.client.post("/api/route/", data)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Route.objects.count(), 3)
+
+    def test_put_route(self):
+        data = {
+            "source": 2,
+            "destination": 2,
+            "distance": 640,
+        }
+        response = self.client.put(
+            f"/api/route/{self.route1.id}/",
+            data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["source"], data["source"])
+        route = Route.objects.get(id=self.route1.id)
+        self.assertEqual(route.source.id, 2)
+        self.assertEqual(route.destination.id, 2)
+        self.assertEqual(route.distance, 640)
+
+    def test_put_wrong_route(self):
+        data = {
+            "source": 7,
+            "destination": 20,
+            "distance": 640,
+        }
+        response = self.client.put(
+            f"/api/route/{self.route1.id}/",
+            data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        route = Route.objects.get(id=self.route1.id)
+        self.assertEqual(route.source.id, 2)
+        self.assertEqual(route.destination.id, 1)
+        self.assertEqual(route.distance, 1200)
+
+    def test_patch_route(self):
+        data = {
+            "distance": 5240,
+        }
+        response = self.client.patch(
+            f"/api/route/{self.route1.id}/",
+            data, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["distance"], data["distance"])
+        route = Route.objects.get(id=self.route1.id)
+        self.assertEqual(route.distance, 5240)
+        self.assertEqual(route.destination.id, 1)
+        self.assertEqual(route.source.id, 2)
+
+    def test_patch_wrong_route(self):
+        data = {
+            "source": 4,
+        }
+        response = self.client.patch(
+            f"/api/route/{self.route1.id}/",
+            data, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        route = Route.objects.get(id=self.route1.id)
+        self.assertEqual(route.distance, 1200)
+        self.assertEqual(route.destination.id, 1)
+        self.assertEqual(route.source.id, 2)
+
+    def test_delete_route(self):
+        response = self.client.delete(f"/api/route/{self.route1.id}/")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(
+            Route.objects.filter(pk=self.route1.pk).exists()
+        )
+        self.assertEqual(Route.objects.count(), 2)
+
+    def test_delete_wrong_route(self):
+        response = self.client.delete("/api/route/77/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(Route.objects.count(), 3)
