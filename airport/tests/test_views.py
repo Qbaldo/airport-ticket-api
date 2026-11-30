@@ -2,7 +2,8 @@ from rest_framework.test import APITestCase
 from rest_framework import status
 
 from airport.models import (Airport,
-                            AirplaneType)
+                            AirplaneType,
+                            Airplane)
 
 
 class BaseViewsTest(APITestCase):
@@ -27,6 +28,22 @@ class BaseViewsTest(APITestCase):
         cls.airplane_type2 = AirplaneType.objects.create(
             manufacturer="Boeing",
             model="737-900"
+        )
+        cls.airplane_type3 = AirplaneType.objects.create(
+            manufacturer="Airbus",
+            model="A320"
+        )
+        cls.airplane1 = Airplane.objects.create(
+            name="SF-KEJ",
+            rows=30,
+            seats_in_row=4,
+            airplane_type=cls.airplane_type1,
+        )
+        cls.airplane2 = Airplane.objects.create(
+            name="SF-CWT",
+            rows=20,
+            seats_in_row=6,
+            airplane_type=cls.airplane_type2,
         )
 
 
@@ -154,8 +171,8 @@ class AirplaneTypeViewsTest(BaseViewsTest):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual([
             airplane_type["model"] for airplane_type in response.data],
-            ["737-800", "737-900"])
-        self.assertEqual(len(response.data), 2)
+            ["737-800", "737-900", "A320"])
+        self.assertEqual(len(response.data), 3)
 
     def test_get_airplane_type_detail(self):
         response = self.client.get(
@@ -176,7 +193,7 @@ class AirplaneTypeViewsTest(BaseViewsTest):
         response = self.client.post("/api/airplane_type/", data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["model"], data["model"])
-        self.assertEqual(AirplaneType.objects.count(), 3)
+        self.assertEqual(AirplaneType.objects.count(), 4)
 
     def test_post_wrong_airplane_type(self):
         data = {
@@ -185,7 +202,7 @@ class AirplaneTypeViewsTest(BaseViewsTest):
         }
         response = self.client.post("/api/airplane_type/", data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(AirplaneType.objects.count(), 2)
+        self.assertEqual(AirplaneType.objects.count(), 3)
 
     def test_put_airplane_type(self):
         data = {
@@ -240,15 +257,143 @@ class AirplaneTypeViewsTest(BaseViewsTest):
 
     def test_delete_airplane_type(self):
         response = self.client.delete(
-            f"/api/airplane_type/{self.airplane_type1.id}/"
+            f"/api/airplane_type/{self.airplane_type3.id}/"
         )
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(
-            AirplaneType.objects.filter(pk=self.airplane_type1.pk).exists()
+            AirplaneType.objects.filter(pk=self.airplane_type3.pk).exists()
         )
-        self.assertEqual(AirplaneType.objects.count(), 1)
+        self.assertEqual(AirplaneType.objects.count(), 2)
 
     def test_delete_wrong_airplane_type(self):
         response = self.client.delete("/api/airplane_type/99/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        self.assertEqual(AirplaneType.objects.count(), 2)
+        self.assertEqual(AirplaneType.objects.count(), 3)
+
+
+class AirplaneViewsTest(BaseViewsTest):
+
+    def test_get_airplane_list(self):
+        response = self.client.get("/api/airplane/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [airplane["name"] for airplane in response.data],
+            ["SF-KEJ", "SF-CWT"])
+
+    def test_get_airplane_detail(self):
+        response = self.client.get("/api/airplane/1/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["id"], self.airplane1.id)
+
+    def test_get_airplane_list_by_type(self):
+        response = self.client.get("/api/airplane/?airplane_type=1")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        airplane_names = [data["name"] for data in response.data]
+        self.assertEqual(airplane_names, ["SF-KEJ"])
+        self.assertEqual(len(airplane_names), 1)
+
+    def test_get_wrong_airplane_detail(self):
+        response = self.client.get("/api/airplane/99/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(Airplane.objects.count(), 2)
+
+    def test_post_airplane(self):
+        data = {
+            "name": "AS-KEJ",
+            "rows": 20,
+            "seats_in_row": 2,
+            "airplane_type": 3,
+        }
+        response = self.client.post("/api/airplane/", data)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["name"], data["name"])
+        self.assertEqual(response.data["rows"], data["rows"])
+        self.assertEqual(response.data["seats_in_row"], data["seats_in_row"])
+        self.assertEqual(response.data["airplane_type"], data["airplane_type"])
+
+    def test_post_wrong_airplane(self):
+        data = {
+            "name": "AS-KEJ",
+            "rows": 20,
+            "seats_in_row": 2,
+            "airplane_type": 9,
+        }
+        response = self.client.post("/api/airplane/", data)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Airplane.objects.count(), 2)
+
+    def test_put_airplane(self):
+        data = {
+            "name": "AS-KEJ",
+            "rows": 20,
+            "seats_in_row": 2,
+            "airplane_type": 2,
+        }
+        response = self.client.put(
+            f"/api/airplane/{self.airplane1.id}/",
+            data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["name"], data["name"])
+        airplane = Airplane.objects.get(id=self.airplane1.id)
+        self.assertEqual(airplane.name, data["name"])
+        self.assertEqual(airplane.rows, data["rows"])
+        self.assertEqual(airplane.seats_in_row, data["seats_in_row"])
+        self.assertEqual(airplane.airplane_type.id, data["airplane_type"])
+
+    def test_put_wrong_airplane(self):
+        data = {
+            "name": "AS-KEJ",
+            "rows": 20,
+            "seats_in_row": 2,
+            "airplane_type": 9,
+        }
+        response = self.client.put(
+            f"/api/airplane/{self.airplane1.id}/",
+            data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        airplane = Airplane.objects.get(id=self.airplane1.id)
+        self.assertEqual(airplane.name, "SF-KEJ")
+        self.assertEqual(airplane.rows, 30)
+        self.assertEqual(airplane.seats_in_row, 4)
+        self.assertEqual(airplane.airplane_type.id, 1)
+
+    def test_patch_airplane(self):
+        data = {
+            "name": "AS-KEJ",
+        }
+        response = self.client.patch(
+            f"/api/airplane/{self.airplane1.id}/",
+            data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["name"], data["name"])
+        airplane = Airplane.objects.get(id=self.airplane1.id)
+        self.assertEqual(airplane.name, "AS-KEJ")
+        self.assertEqual(airplane.rows, 30)
+        self.assertEqual(airplane.seats_in_row, 4)
+        self.assertEqual(airplane.airplane_type.id, 1)
+
+    def test_patch_wrong_airplane(self):
+        data = {
+            "name": "SB-KBJ",
+            "airplane_type": 9,
+        }
+        response = self.client.patch(
+            f"/api/airplane/{self.airplane1.id}/",
+            data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        airplane = Airplane.objects.get(id=self.airplane1.id)
+        self.assertEqual(airplane.name, "SF-KEJ")
+        self.assertEqual(airplane.airplane_type.id, 1)
+
+    def test_delete_airplane(self):
+        response = self.client.delete(f"/api/airplane/{self.airplane1.id}/")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(
+            Airplane.objects.filter
+            (pk=self.airplane1.pk).exists())
+        self.assertEqual(Airplane.objects.count(), 1)
+
+    def test_delete_wrong_airplane(self):
+        response = self.client.delete("/api/airplane/99/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(Airplane.objects.count(), 2)
