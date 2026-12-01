@@ -3,12 +3,14 @@ from airport.models import (Airport,
                             AirplaneType,
                             Airplane,
                             Route,
-                            Crew)
+                            Crew,
+                            Order)
 from airport.serializers import (AirportSerializer,
                                  AirplaneTypeSerializer,
                                  AirplaneSerializer,
                                  RouteSerializer,
-                                 CrewSerializer)
+                                 CrewSerializer,
+                                 OrderSerializer)
 
 
 class AirportViewSet(ModelViewSet):
@@ -57,3 +59,8 @@ class RouteViewSet(ModelViewSet):
 class CrewViewSet(ModelViewSet):
     queryset = Crew.objects.all()
     serializer_class = CrewSerializer
+
+
+class OrderViewSet(ModelViewSet):
+    queryset = Order.objects.all()
+    serializer_class = OrderSerializer

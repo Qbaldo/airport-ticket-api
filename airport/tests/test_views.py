@@ -1,16 +1,26 @@
 from rest_framework.test import APITestCase
+from django.contrib.auth import get_user_model
 from rest_framework import status
 
 from airport.models import (Airport,
                             AirplaneType,
                             Airplane,
                             Route,
-                            Crew,)
+                            Crew, Order, )
 
 
 class BaseViewsTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(
+            username="testuser",
+            password="testpassword"
+        )
+        cls.user2 = get_user_model().objects.create(
+            username="testuser2",
+            password="testpassword"
+        )
+
         cls.airport1 = Airport.objects.create(
             name="Chopin Airport",
             closest_big_city="Warsaw",
@@ -69,6 +79,12 @@ class BaseViewsTest(APITestCase):
         cls.crew2 = Crew.objects.create(
             first_name="Kamil",
             last_name="Nowak",
+        )
+        cls.order1 = Order.objects.create(
+            user=cls.user,
+        )
+        cls.order2 = Order.objects.create(
+            user=cls.user,
         )
 
 
@@ -668,3 +684,41 @@ class CrewViewTest(BaseViewsTest):
         response = self.client.delete("/api/crew/77/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         self.assertEqual(Crew.objects.count(), 2)
+
+
+class OrderViewTest(BaseViewsTest):
+    def test_get_order_list(self):
+        response = self.client.get("/api/order/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertCountEqual([
+            order["user"] for order in response.data],
+            [self.user.id, self.user.id])
+
+    def test_get_order_detail(self):
+        response = self.client.get(f"/api/order/{self.order1.id}/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["user"], self.user.id)
+
+    def test_get_wrong_order_detail(self):
+        response = self.client.get("/api/order/77/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+
+    def test_post_order(self):
+        data = {
+            "user": self.user.id
+        }
+        response = self.client.post("/api/order/", data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["user"], self.user.id)
+        self.assertEqual(Order.objects.count(), 3)
+
+    def test_post_wrong_order(self):
+        data = {
+            "user": 5544
+        }
+        response = self.client.post("/api/order/", data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("user", response.data)
+        self.assertEqual(Order.objects.count(), 2)
