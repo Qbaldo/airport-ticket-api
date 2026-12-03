@@ -5,7 +5,8 @@ from airport.views import (AirportViewSet,
                            AirplaneViewSet,
                            RouteViewSet,
                            CrewViewSet,
-                           OrderViewSet,)
+                           OrderViewSet,
+                           TicketViewSet,)
 
 router = DefaultRouter()
 
@@ -15,5 +16,6 @@ router.register("airplane", AirplaneViewSet)
 router.register("route", RouteViewSet)
 router.register("crew", CrewViewSet)
 router.register("order", OrderViewSet)
+router.register("ticket", TicketViewSet)
 
 urlpatterns = router.urls

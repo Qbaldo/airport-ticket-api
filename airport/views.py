@@ -1,16 +1,19 @@
 from rest_framework.viewsets import ModelViewSet
+from rest_framework import mixins, viewsets
 from airport.models import (Airport,
                             AirplaneType,
                             Airplane,
                             Route,
                             Crew,
-                            Order)
+                            Order,
+                            Ticket)
 from airport.serializers import (AirportSerializer,
                                  AirplaneTypeSerializer,
                                  AirplaneSerializer,
                                  RouteSerializer,
                                  CrewSerializer,
-                                 OrderSerializer)
+                                 OrderSerializer,
+                                 TicketSerializer)
 
 
 class AirportViewSet(ModelViewSet):
@@ -61,6 +64,24 @@ class CrewViewSet(ModelViewSet):
     serializer_class = CrewSerializer
 
 
-class OrderViewSet(ModelViewSet):
+class OrderViewSet(
+    mixins.CreateModelMixin,
+    viewsets.ReadOnlyModelViewSet,
+):
     queryset = Order.objects.all()
     serializer_class = OrderSerializer
+
+
+class TicketViewSet(
+    mixins.CreateModelMixin,
+    viewsets.ReadOnlyModelViewSet,
+):
+    queryset = Ticket.objects.all()
+    serializer_class = TicketSerializer
+
+    def get_queryset(self):
+        order = self.request.query_params.get("order")
+        queryset = Ticket.objects.all()
+        if order:
+            queryset = queryset.filter(order=order)
+        return queryset
