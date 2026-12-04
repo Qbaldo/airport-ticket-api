@@ -1,19 +1,24 @@
 from rest_framework.viewsets import ModelViewSet
 from rest_framework import mixins, viewsets
-from airport.models import (Airport,
-                            AirplaneType,
-                            Airplane,
-                            Route,
-                            Crew,
-                            Order,
-                            Ticket)
-from airport.serializers import (AirportSerializer,
-                                 AirplaneTypeSerializer,
-                                 AirplaneSerializer,
-                                 RouteSerializer,
-                                 CrewSerializer,
-                                 OrderSerializer,
-                                 TicketSerializer)
+from airport.models import (
+    Airport,
+    AirplaneType,
+    Airplane,
+    Route,
+    Crew,
+    Order,
+    Ticket,
+    Flight)
+from airport.serializers import (
+    AirportSerializer,
+    AirplaneTypeSerializer,
+    AirplaneSerializer,
+    RouteSerializer,
+    CrewSerializer,
+    OrderSerializer,
+    TicketSerializer,
+    FlightSerializer
+)
 
 
 class AirportViewSet(ModelViewSet):
@@ -84,4 +89,25 @@ class TicketViewSet(
         queryset = Ticket.objects.all()
         if order:
             queryset = queryset.filter(order=order)
+        return queryset
+
+
+class FlightViewSet(ModelViewSet):
+    queryset = Flight.objects.all()
+    serializer_class = FlightSerializer
+
+    def get_queryset(self):
+        route = self.request.query_params.get("route")
+        airplane = self.request.query_params.get("airplane")
+        departure_date = self.request.query_params.get("departure_time")
+        arrival_date = self.request.query_params.get("arrival_time")
+        queryset = Flight.objects.all()
+        if route:
+            queryset = queryset.filter(route=route)
+        if airplane:
+            queryset = queryset.filter(airplane=airplane)
+        if departure_date:
+            queryset = queryset.filter(departure_time_date=departure_date)
+        if arrival_date:
+            queryset = queryset.filter(arrival_time_date=arrival_date)
         return queryset

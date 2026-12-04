@@ -45,6 +45,20 @@ class CrewSerializer(serializers.ModelSerializer):
 
 
 class FlightSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        departure_time = attrs.get("departure_time")
+        arrival_time = attrs.get("arrival_time")
+        if departure_time is None and self.instance:
+            departure_time = self.instance.departure_time
+        if arrival_time is None and self.instance:
+            arrival_time = self.instance.arrival_time
+
+        if arrival_time <= departure_time:
+            raise serializers.ValidationError(
+                "Arrival time must be later than departure time"
+            )
+
+        return attrs
 
     class Meta:
         model = Flight
