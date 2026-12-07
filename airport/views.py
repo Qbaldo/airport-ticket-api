@@ -44,7 +44,9 @@ class AirplaneViewSet(ModelViewSet):
     def get_queryset(self):
         airplane_type = self.request.query_params.get('airplane_type')
         if airplane_type:
-            return Airplane.objects.filter(airplane_type=airplane_type).order_by("id")
+            return Airplane.objects.filter(
+                airplane_type=airplane_type
+            ).order_by("id")
         return Airplane.objects.all().order_by("id")
 
 
@@ -57,9 +59,9 @@ class RouteViewSet(ModelViewSet):
         destination = self.request.query_params.get("destination")
         queryset = Route.objects.all().order_by("id")
         if source:
-            queryset = queryset.filter(source=source).order_by("id")
+            queryset = queryset.filter(source=source)
         if destination:
-            queryset = queryset.filter(destination=destination).order_by("id")
+            queryset = queryset.filter(destination=destination)
 
         return queryset
 
@@ -88,7 +90,7 @@ class TicketViewSet(
         order = self.request.query_params.get("order")
         queryset = Ticket.objects.all().order_by("id")
         if order:
-            queryset = queryset.filter(order=order).order_by("id")
+            queryset = queryset.filter(order=order)
         return queryset
 
 
@@ -99,15 +101,15 @@ class FlightViewSet(ModelViewSet):
     def get_queryset(self):
         route = self.request.query_params.get("route")
         airplane = self.request.query_params.get("airplane")
-        departure_date = self.request.query_params.get("departure_time")
-        arrival_date = self.request.query_params.get("arrival_time")
+        departure_date = self.request.query_params.get("departure_date")
+        arrival_date = self.request.query_params.get("arrival_date")
         queryset = Flight.objects.all().order_by("id")
         if route:
-            queryset = queryset.filter(route=route).order_by("id")
+            queryset = queryset.filter(route=route)
         if airplane:
-            queryset = queryset.filter(airplane=airplane).order_by("id")
+            queryset = queryset.filter(airplane=airplane)
         if departure_date:
-            queryset = queryset.filter(departure_time_date=departure_date).order_by("id")
+            queryset = queryset.filter(departure_time__date=departure_date)
         if arrival_date:
-            queryset = queryset.filter(arrival_time_date=arrival_date).order_by("id")
+            queryset = queryset.filter(arrival_time__date=arrival_date)
         return queryset

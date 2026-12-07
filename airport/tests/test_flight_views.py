@@ -148,9 +148,11 @@ class FlightViewsTest(BaseViewsTest):
             [self.crew1.id, self.crew2.id])
 
     def test_patch_flight(self):
+        arrival_time = timezone.now() + timedelta(days=56)
         data = {
             "route": self.route2.id,
             "airplane": self.airplane2.id,
+            "arrival_time": arrival_time,
         }
         response = self.client.patch(
             f"/api/flight/{self.flight1.id}/",
@@ -160,7 +162,7 @@ class FlightViewsTest(BaseViewsTest):
         self.assertEqual(flight.route.id, self.route2.id)
         self.assertEqual(flight.airplane.id, self.airplane2.id)
         self.assertEqual(flight.departure_time, self.flight1.departure_time)
-        self.assertEqual(flight.arrival_time, self.flight1.arrival_time)
+        self.assertEqual(flight.arrival_time, arrival_time)
         self.assertCountEqual(
             flight.crew.values_list("id", flat=True),
             [self.crew1.id, self.crew2.id])
