@@ -5,11 +5,24 @@ from rest_framework import status
 
 class CrewViewTest(BaseViewsTest):
     def test_get_crew_list(self):
+        i = 3
+        while i < 24:
+            Crew.objects.create(
+                first_name="aaa",
+                last_name="bbb",
+            )
+            i += 1
         response = self.client.get("/api/crew/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertCountEqual([
-            crew["first_name"] for crew in response.data],
-            ["Jan", "Kamil"])
+        self.assertEqual(len(response.data["results"]), 20)
+        self.assertTrue(0 <= len(response.data["results"]) <= 20)
+        self.assertEqual(response.data["count"], 23)
+        response = self.client.get("/api/crew/?page=2")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data["results"]), 3)
+        self.assertEqual(response.data["count"], 23)
+        self.assertIsNone(response.data["next"])
+        self.assertIsNotNone(response.data["previous"])
 
     def test_get_crew_detail(self):
         response = self.client.get(f"/api/crew/{self.crew1.id}/")

@@ -8,9 +8,10 @@ class AirportViewsTest(BaseViewsTest):
         response = self.client.get("/api/airport/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual([
-            airport["iata_code"] for airport in response.data],
+            airport["iata_code"] for airport in response.data["results"]],
             ["WAW", "BER"])
-        self.assertEqual(len(response.data), 2)
+        self.assertTrue(0 <= len(response.data["results"]) <= 20)
+        self.assertEqual(response.data["count"], 2)
 
     def test_get_airport_detail(self):
         response = self.client.get(f"/api/airport/{self.airport1.id}/")
@@ -25,9 +26,9 @@ class AirportViewsTest(BaseViewsTest):
         response = self.client.get("/api/airport/?country=Germany")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(
-            [airport["iata_code"] for airport in response.data],
+            [airport["iata_code"] for airport in response.data["results"]],
             ["BER"])
-        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data["count"], 1)
 
     def test_post_airport(self):
         data = {

@@ -9,9 +9,11 @@ class RouteViewSetTests(BaseViewsTest):
         response = self.client.get("/api/route/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertCountEqual(
-            [route["distance"] for route in response.data],
+            [route["distance"] for route in response.data["results"]],
             [1200, 1530, 350]
         )
+        self.assertTrue(0 <= len(response.data["results"]) <= 20)
+        self.assertEqual(response.data["count"], 3)
 
     def test_get_route_detail(self):
         response = self.client.get("/api/route/1/")
@@ -29,23 +31,24 @@ class RouteViewSetTests(BaseViewsTest):
         response = self.client.get("/api/route/?source=1&destination=2")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(
-            [route["distance"] for route in response.data],
+            [route["distance"] for route in response.data["results"]],
             [1530])
-        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data["count"], 1)
 
         response = self.client.get("/api/route/?destination=1")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertCountEqual(
-            [route["distance"] for route in response.data],
+            [route["distance"] for route in response.data["results"]],
             [1200, 350])
-        self.assertEqual(len(response.data), 2)
+
+        self.assertEqual(response.data["count"], 2)
 
         response = self.client.get("/api/route/?source=2")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertCountEqual(
-            [route["distance"] for route in response.data],
+            [route["distance"] for route in response.data["results"]],
             [1200])
-        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data["count"], 1)
 
     def test_post_route(self):
         data = {

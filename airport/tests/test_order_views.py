@@ -8,8 +8,10 @@ class OrderViewTest(BaseViewsTest):
         response = self.client.get("/api/order/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertCountEqual([
-            order["user"] for order in response.data],
+            order["user"] for order in response.data["results"]],
             [self.user.id, self.user.id])
+        self.assertTrue(0 <= len(response.data["results"]) <= 20)
+        self.assertEqual(response.data["count"], 2)
 
     def test_get_order_detail(self):
         response = self.client.get(f"/api/order/{self.order1.id}/")

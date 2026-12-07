@@ -8,8 +8,10 @@ class TicketViewTest(BaseViewsTest):
         response = self.client.get("/api/ticket/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertCountEqual(
-            [ticket["row"] for ticket in response.data],
+            [ticket["row"] for ticket in response.data["results"]],
             [8, 10])
+        self.assertTrue(0 <= len(response.data["results"]) <= 20)
+        self.assertEqual(response.data["count"], 2)
 
     def test_get_ticket_detail(self):
         response = self.client.get(f"/api/ticket/{self.ticket1.id}/")
@@ -24,9 +26,10 @@ class TicketViewTest(BaseViewsTest):
     def test_get_filtered_ticket_list(self):
         response = self.client.get(f"/api/ticket/?order={self.order1.id}")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        tickets = [data["row"] for data in response.data]
+        tickets = [data["row"] for data in response.data["results"]]
         self.assertCountEqual(tickets, [10])
         self.assertEqual(Ticket.objects.count(), 2)
+        self.assertEqual(response.data["count"], 1)
 
     def test_post_ticket(self):
         data = {

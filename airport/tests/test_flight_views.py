@@ -9,12 +9,16 @@ from rest_framework import status
 
 
 class FlightViewsTest(BaseViewsTest):
+
     def test_get_flight_list(self):
         response = self.client.get("/api/flight/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertCountEqual([
-            flight["route"] for flight in response.data],
-            [self.flight1.route.id])
+            flight["id"] for flight in response.data["results"]],
+            [self.flight1.id])
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertTrue(0 <= len(response.data["results"]) <= 20)
+        self.assertEqual(response.data["count"], 1)
 
     def test_get_flight_detail(self):
         response = self.client.get(f"/api/flight/{self.flight1.id}/")

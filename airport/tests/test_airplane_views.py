@@ -9,8 +9,10 @@ class AirplaneViewsTest(BaseViewsTest):
         response = self.client.get("/api/airplane/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(
-            [airplane["name"] for airplane in response.data],
+            [airplane["name"] for airplane in response.data["results"]],
             ["SF-KEJ", "SF-CWT"])
+        self.assertTrue(0 <= len(response.data["results"]) <= 20)
+        self.assertEqual(response.data["count"], 2)
 
     def test_get_airplane_detail(self):
         response = self.client.get(f"/api/airplane/{self.airplane1.id}/")
@@ -20,9 +22,10 @@ class AirplaneViewsTest(BaseViewsTest):
     def test_get_airplane_list_by_type(self):
         response = self.client.get("/api/airplane/?airplane_type=1")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        airplane_names = [data["name"] for data in response.data]
+        airplane_names = [data["name"] for data in response.data["results"]]
         self.assertEqual(airplane_names, ["SF-KEJ"])
         self.assertEqual(len(airplane_names), 1)
+        self.assertEqual(response.data["count"], 1)
 
     def test_get_wrong_airplane_detail(self):
         response = self.client.get("/api/airplane/77/")

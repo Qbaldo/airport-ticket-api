@@ -8,9 +8,11 @@ class AirplaneTypeViewsTest(BaseViewsTest):
         response = self.client.get("/api/airplane_type/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertCountEqual([
-            airplane_type["model"] for airplane_type in response.data],
+            airplane_type["model"]
+            for airplane_type in response.data["results"]],
             ["737-800", "737-900", "A320"])
-        self.assertEqual(len(response.data), 3)
+        self.assertTrue(0 <= len(response.data["results"]) <= 20)
+        self.assertEqual(response.data["count"], 3)
 
     def test_get_airplane_type_detail(self):
         response = self.client.get(
