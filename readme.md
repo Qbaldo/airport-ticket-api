@@ -8,26 +8,59 @@ REST API for an airport ticket booking system, built with Django and Django REST
 - Django 6.1
 - Django REST Framework
 
+## Features
+
+- Managing airports
+- Managing airplanes and their types
+- Managing flight routes and crew
+- Creating and managing flights
+- Managing orders and selling tickets
+
 ## Project Status
 
- 🚧 Under development. 🚧
+Version: 0.99
+Status: In development
 
 ## Installation
 
 Clone the repository:
 
-`git clone <repository-url>
-cd airport-ticket-api`
+```powershell
+git clone <repository-url>
+cd airport-ticket-api 
+```
 
 Create and activate a virtual environment:
 
-`py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1`
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-Install dependencies:
+### Install dependencies:
 
-`python -m pip install -r requirements.txt`
+```powershell
+python -m pip install -r requirements.txt
+```
+### Database migrations:
+
+```powershell
+
+python manage.py migrate
+```
+
+### Running server:
+
+```powershell
+python manage.py runserver
+```
+
+### Running tests:
+
+```powershell
+python manage.py test
+```
 
 ## License
 
-To be determined.
+This project is licensed under the GNU General Public License v3.0.
