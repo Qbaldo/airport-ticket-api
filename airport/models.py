@@ -59,6 +59,9 @@ class Crew(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
 
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"
+
 
 class Flight(models.Model):
     route = models.ForeignKey(
@@ -72,6 +75,11 @@ class Flight(models.Model):
     departure_time = models.DateTimeField()
     arrival_time = models.DateTimeField()
     crew = models.ManyToManyField(Crew, related_name="flights")
+
+    def __str__(self):
+        return (f"{self.route.source.iata_code}"
+                f" → {self.route.destination.iata_code}"
+                f" | {self.departure_time.strftime("%Y-%m-%d %H:%M")}")
 
 
 class Order(models.Model):
