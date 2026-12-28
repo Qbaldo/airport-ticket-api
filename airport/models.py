@@ -50,9 +50,21 @@ class Route(models.Model):
         on_delete=models.CASCADE,
         related_name="destination_routes")
     distance = models.IntegerField()
+    carrier = models.CharField(max_length=100)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source", "destination", "carrier"],
+                name="unique_source_destination_carrier",
+            )
+        ]
 
     def __str__(self):
-        return f"Route from {self.source} to {self.destination}"
+        return (
+            f"{self.carrier} | "
+            f"{self.source.iata_code} → {self.destination.iata_code}"
+        )
 
 
 class Crew(models.Model):

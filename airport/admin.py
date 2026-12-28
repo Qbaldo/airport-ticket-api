@@ -42,9 +42,9 @@ class AirplaneTypeAdmin(admin.ModelAdmin):
 
 @admin.register(Route)
 class RouteAdmin(admin.ModelAdmin):
-    list_display = ("id", "distance", "source", "destination")
-    search_fields = ("source__iata_code", "destination__iata_code")
-    ordering = ("id",)
+    list_display = ("carrier", "source", "destination", "distance")
+    search_fields = ("source__iata_code", "destination__iata_code", "carrier")
+    ordering = ("carrier",)
     list_select_related = ("source", "destination")
 
 

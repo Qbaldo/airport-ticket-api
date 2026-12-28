@@ -21,6 +21,7 @@ class RouteViewSetTests(BaseViewsTest):
         self.assertEqual(response.data["distance"], 1200)
         self.assertEqual(response.data["destination"], 1)
         self.assertEqual(response.data["source"], 2)
+        self.assertEqual(response.data["carrier"], "LOT")
 
     def test_get_wrong_route_detail(self):
         response = self.client.get("/api/route/99/")
@@ -55,18 +56,32 @@ class RouteViewSetTests(BaseViewsTest):
             "source": self.airport2.id,
             "destination": self.airport2.id,
             "distance": 640,
+            "carrier": "Wizz Air",
         }
         response = self.client.post("/api/route/", data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["source"], data["source"])
         self.assertEqual(response.data["destination"], data["destination"])
         self.assertEqual(response.data["distance"], data["distance"])
+        self.assertEqual(response.data["carrier"], data["carrier"])
+
+    def test_post_not_unique_route_data(self):
+        data = {
+            "source": self.airport1.id,
+            "destination": self.airport1.id,
+            "distance": 640,
+            "carrier": "Wizz Air",
+        }
+        response = self.client.post("/api/route/", data)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Route.objects.count(), 3)
 
     def test_post_wrong_route(self):
         data = {
             "source": 6,
             "destination": 8,
             "distance": 2640,
+            "carrier": "Wizz Air",
         }
         response = self.client.post("/api/route/", data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -77,6 +92,7 @@ class RouteViewSetTests(BaseViewsTest):
             "source": self.airport2.id,
             "destination": self.airport2.id,
             "distance": 640,
+            "carrier": "Wizz Air",
         }
         response = self.client.put(
             f"/api/route/{self.route1.id}/",
@@ -87,12 +103,14 @@ class RouteViewSetTests(BaseViewsTest):
         self.assertEqual(route.source.id, self.airport2.id)
         self.assertEqual(route.destination.id, self.airport2.id)
         self.assertEqual(route.distance, 640)
+        self.assertEqual(route.carrier, "Wizz Air")
 
     def test_put_wrong_route(self):
         data = {
             "source": 7,
             "destination": 20,
             "distance": 640,
+            "carrier": "Wizz Air",
         }
         response = self.client.put(
             f"/api/route/{self.route1.id}/",
@@ -102,10 +120,30 @@ class RouteViewSetTests(BaseViewsTest):
         self.assertEqual(route.source.id, self.airport2.id)
         self.assertEqual(route.destination.id, self.airport1.id)
         self.assertEqual(route.distance, 1200)
+        self.assertEqual(route.carrier, "LOT")
+
+    def test_put_not_unique_route(self):
+        data = {
+            "source": self.airport1.id,
+            "destination": self.airport2.id,
+            "distance": 640,
+            "carrier": "LOT",
+        }
+        response = self.client.put(
+            f"/api/route/{self.route1.id}/",
+            data, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        route = Route.objects.get(id=self.route1.id)
+        self.assertEqual(route.source.id, self.airport2.id)
+        self.assertEqual(route.destination.id, self.airport1.id)
+        self.assertEqual(route.distance, 1200)
+        self.assertEqual(route.carrier, "LOT")
 
     def test_patch_route(self):
         data = {
             "distance": 5240,
+            "carrier": "Wizz Air",
         }
         response = self.client.patch(
             f"/api/route/{self.route1.id}/",
@@ -113,6 +151,7 @@ class RouteViewSetTests(BaseViewsTest):
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["distance"], data["distance"])
+        self.assertEqual(response.data["carrier"], data["carrier"])
         route = Route.objects.get(id=self.route1.id)
         self.assertEqual(route.distance, 5240)
         self.assertEqual(route.destination.id, self.airport1.id)
@@ -132,11 +171,29 @@ class RouteViewSetTests(BaseViewsTest):
         self.assertEqual(route.destination.id, self.airport1.id)
         self.assertEqual(route.source.id, self.airport2.id)
 
+    def test_patch_not_unique_route_data(self):
+        data = {
+            "source": self.airport1.id,
+            "destination": self.airport2.id,
+            "carrier": "LOT"
+        }
+        response = self.client.patch(
+            f"/api/route/{self.route1.id}/",
+            data, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        route = Route.objects.get(id=self.route1.id)
+        self.assertEqual(route.source.id, self.airport2.id)
+        self.assertEqual(route.destination.id, self.airport1.id)
+        self.assertEqual(route.distance, 1200)
+        self.assertEqual(route.carrier, "LOT")
+
     def test_delete_route(self):
         self.route4 = Route.objects.create(
             source=self.airport1,
             destination=self.airport2,
             distance=640,
+            carrier="Wizz Air",
         )
         response = self.client.delete(f"/api/route/{self.route4.id}/")
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)

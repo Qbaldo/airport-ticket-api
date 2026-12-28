@@ -58,7 +58,8 @@ class BaseSerializerTestCase():
         cls.route = Route.objects.create(
             source=cls.airport,
             destination=cls.airport,
-            distance=3500
+            distance=3500,
+            carrier="LOT",
         )
 
         cls.order = Order.objects.create(
@@ -230,6 +231,7 @@ class RouteSerializerTestCase(BaseSerializerTestCase, TestCase):
             "source": self.route.source.id,
             "destination": self.route.destination.id,
             "distance": self.route.distance,
+            "carrier": self.route.carrier,
 
         })
 
@@ -237,21 +239,46 @@ class RouteSerializerTestCase(BaseSerializerTestCase, TestCase):
         data = {
             "source": self.route.source.id,
             "destination": self.route.destination.id,
-            "distance": 4800
+            "distance": 4800,
+            "carrier": "Wizz Air",
         }
         serializer = RouteSerializer(data=data)
         self.assertTrue(serializer.is_valid())
         self.assertEqual(serializer.validated_data["distance"], 4800)
+        self.assertEqual(serializer.validated_data["carrier"], "Wizz Air")
 
         route = serializer.save()
         self.assertEqual(route.distance, 4800)
+        self.assertEqual(route.carrier, "Wizz Air")
         self.assertIsNotNone(route.id)
+
+    def test_route_not_unique_data(self):
+        data = {
+            "source": self.route.source.id,
+            "destination": self.route.destination.id,
+            "distance": 3500,
+            "carrier": "LOT",
+        }
+        serializer = RouteSerializer(data=data)
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("non_field_errors", serializer.errors.keys())
+
+    def test_route_missing_data(self):
+        data = {
+            "source": self.route.source.id,
+            "destination": self.route.destination.id,
+            "distance": 4800,
+        }
+        serializer = RouteSerializer(data=data)
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("carrier", serializer.errors)
 
     def test_route_invalid_data(self):
         data = {
             "source": 666666,
             "destination": 666666,
             "distance": 4,
+            "carrier": "5555",
 
         }
         serializer = RouteSerializer(data=data)

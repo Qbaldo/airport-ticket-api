@@ -68,16 +68,19 @@ class BaseViewsTest(APITestCase):
             source=cls.airport2,
             destination=cls.airport1,
             distance=1200,
+            carrier="LOT"
         )
         cls.route2 = Route.objects.create(
             source=cls.airport1,
             destination=cls.airport2,
             distance=1530,
+            carrier="LOT"
         )
         cls.route3 = Route.objects.create(
             source=cls.airport1,
             destination=cls.airport1,
-            distance=350
+            distance=350,
+            carrier="Wizz Air"
         )
         cls.crew1 = Crew.objects.create(
             first_name="Jan",
